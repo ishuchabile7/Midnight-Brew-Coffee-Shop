@@ -1,0 +1,578 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Midnight Brew - Admin Panel</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #fffaf3;
+            color: #3e2723;
+        }
+
+        .login-box {
+            max-width: 400px;
+            margin: 70px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #00000015;
+        }
+
+        .login-box h2 {
+            text-align: center;
+            color: #6f4e37;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #dfcbb8;
+            border-radius: 7px;
+        }
+
+        button {
+            background: #6f4e37;
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .login-box button {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #4e342e;
+        }
+
+        header {
+            background: #4e342e;
+            color: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        .section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000010;
+            overflow-x: auto;
+        }
+
+        h2 {
+            color: #6f4e37;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eadfd4;
+            text-align: left;
+        }
+
+        th {
+            background: #f3e7da;
+        }
+
+        .status {
+            margin-top: 12px;
+            color: #6f4e37;
+        }
+
+        #dashboard {
+            display: none;
+        }
+
+        .top-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .login-box {
+                margin: 35px auto;
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Admin Login -->
+    <div class="login-box" id="loginSection">
+        <h2>☕ Midnight Brew</h2>
+        <p style="text-align:center;">Admin Login</p>
+
+        <form id="loginForm">
+            <input
+                type="text"
+                id="username"
+                placeholder="Admin Username"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Admin Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Login</button>
+            <p id="loginMessage" class="status"></p>
+        </form>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="dashboard">
+
+        <header>
+            <h1>☕ Midnight Brew</h1>
+            <p>Admin Dashboard</p>
+        </header>
+
+        <div class="top-actions">
+            <button type="button" id="logoutBtn">Logout</button>
+        </div>
+
+        <!-- Contact Messages -->
+        <div class="section">
+            <h2>Contact Messages</h2>
+            <button type="button" id="refreshContacts">
+                Refresh Messages
+            </button>
+
+            <p id="contactStatus" class="status"></p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Message</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="contactRows"></tbody>
+            </table>
+        </div>
+
+        <!-- Table Bookings -->
+        <div class="section">
+            <h2>Table Bookings</h2>
+            <button type="button" id="refreshBookings">
+                Refresh Bookings
+            </button>
+
+            <p id="bookingStatus" class="status"></p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Guests</th>
+                    </tr>
+                </thead>
+                <tbody id="bookingRows"></tbody>
+            </table>
+        </div>
+    
+        
+        <!-- Orders Management -->
+        <div class="section">
+            <h2>Customer Orders</h2>
+
+            <button type="button" id="refreshOrders">
+                Refresh Orders
+            </button>
+
+            <p id="orderStatus" class="status"></p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer Name</th>
+                        <th>Mobile</th>
+                        <th>Email</th>
+                        <th>Delivery Address</th>
+                        <th>Items</th>
+                        <th>Subtotal</th>
+                        <th>Delivery Charge</th>
+                        <th>Total Amount</th>
+                        <th>Payment Method</th>
+                        <th>Payment Status</th>
+                        <th>Order Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="orderRows"></tbody>
+            </table>
+        </div>
+
+ </div>
+
+    <script>
+        const loginSection = document.getElementById("loginSection");
+        const loginForm = document.getElementById("loginForm");
+        const loginMessage = document.getElementById("loginMessage");
+        const dashboard = document.getElementById("dashboard");
+
+        // Login to backend
+        loginForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            loginMessage.textContent = "Checking login details...";
+
+            try {
+                const response = await fetch(
+                    "http://localhost:3000/api/admin/login",
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username: document.getElementById("username").value,
+                            password: document.getElementById("password").value
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    loginSection.style.display = "none";
+                    dashboard.style.display = "block";
+
+                    loginForm.reset();
+
+                    loadContacts();
+                    loadBookings();
+                    loadOrders();
+                } else {
+                    loginMessage.textContent =
+                        result.message || "Login failed.";
+                }
+            } catch (error) {
+                console.error("Login error:", error);
+                loginMessage.textContent =
+                    "Cannot connect to server. Check whether it is running.";
+            }
+        });
+
+        // Safely add text to table cells
+        function addCell(row, value) {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "";
+            row.appendChild(cell);
+        }
+
+        // Load contact messages
+        async function loadContacts() {
+            const status = document.getElementById("contactStatus");
+            const rows = document.getElementById("contactRows");
+
+            status.textContent = "Loading messages...";
+            rows.replaceChildren();
+
+            try {
+                const response = await fetch(
+                    "http://localhost:3000/api/admin/contacts",
+                    { credentials: "include" }
+                );
+
+                if (response.status === 401 || response.status === 403) {
+                    status.textContent = "Please log in again.";
+                    return;
+                }
+
+                if (!response.ok) throw new Error("Request failed");
+
+                const contacts = await response.json();
+
+                contacts.forEach(contact => {
+                    const row = document.createElement("tr");
+
+                    [
+                        contact.id,
+                        contact.name,
+                        contact.email,
+                        contact.message,
+                        contact.created_at
+                    ].forEach(value => addCell(row, value));
+
+                    rows.appendChild(row);
+                });
+
+                status.textContent = contacts.length
+                    ? `Loaded ${contacts.length} message(s).`
+                    : "No contact messages yet.";
+            } catch (error) {
+                status.textContent = "Could not load contact messages.";
+            }
+        }
+
+        // Load table bookings
+        async function loadBookings() {
+            const status = document.getElementById("bookingStatus");
+            const rows = document.getElementById("bookingRows");
+
+            status.textContent = "Loading bookings...";
+            rows.replaceChildren();
+
+            try {
+                const response = await fetch(
+                    "http://localhost:3000/api/admin/bookings",
+                    { credentials: "include" }
+                );
+
+                if (response.status === 401 || response.status === 403) {
+                    status.textContent = "Please log in again.";
+                    return;
+                }
+
+                if (!response.ok) throw new Error("Request failed");
+
+                const bookings = await response.json();
+
+                bookings.forEach(booking => {
+                    const row = document.createElement("tr");
+
+                    [
+                        booking.id,
+                        booking.customer_name,
+                        booking.email,
+                        booking.booking_date,
+                        booking.booking_time,
+                        booking.guests
+                    ].forEach(value => addCell(row, value));
+
+                    rows.appendChild(row);
+                });
+
+                status.textContent = bookings.length
+                    ? `Loaded ${bookings.length} booking(s).`
+                    : "No bookings yet.";
+            } catch (error) {
+                status.textContent = "Could not load table bookings.";
+            }
+        }
+
+        document.getElementById("refreshContacts")
+            .addEventListener("click", loadContacts);
+
+        document.getElementById("refreshBookings")
+            .addEventListener("click", loadBookings);
+
+            document.getElementById("refreshOrders")
+    .addEventListener("click", loadOrders);
+
+                
+  // Load customer orders
+async function loadOrders() {
+    const status = document.getElementById("orderStatus");
+    const rows = document.getElementById("orderRows");
+
+    status.textContent = "Loading orders...";
+    rows.replaceChildren();
+
+    try {
+        const response = await fetch(
+            "http://localhost:3000/api/admin/orders",
+            { credentials: "include" }
+        );
+
+        if (response.status === 401 || response.status === 403) {
+            status.textContent = "Please log in again.";
+            return;
+        }
+
+        if (!response.ok) throw new Error("Request failed");
+
+        const orders = await response.json();
+
+        orders.forEach(order => {
+            const row = document.createElement("tr");
+
+            const items = Array.isArray(order.items)
+                ? order.items.map(item =>
+                    `${item.coffee_name} x ${item.quantity}`
+                  ).join(", ")
+                : "";
+
+            [
+                order.id,
+                order.customer_name,
+                order.mobile,
+                order.email,
+                order.delivery_address,
+                items,
+                order.subtotal,
+                order.delivery_charge,
+                order.total_amount,
+                order.payment_method
+            ].forEach(value => addCell(row, value));
+
+            // Payment Status Dropdown
+            const paymentCell = document.createElement("td");
+            const paymentSelect = document.createElement("select");
+
+            ["Pending", "Paid", "Failed", "Refunded"].forEach(value => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = value;
+                paymentSelect.appendChild(option);
+            });
+
+            paymentSelect.value = order.payment_status;
+            paymentCell.appendChild(paymentSelect);
+            row.appendChild(paymentCell);
+
+            // Order Status Dropdown
+            const orderCell = document.createElement("td");
+            const orderSelect = document.createElement("select");
+
+            [
+                "Placed",
+                "Confirmed",
+                "Preparing",
+                "Out for Delivery",
+                "Delivered",
+                "Cancelled"
+            ].forEach(value => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = value;
+                orderSelect.appendChild(option);
+            });
+
+            orderSelect.value = order.order_status;
+            orderCell.appendChild(orderSelect);
+            row.appendChild(orderCell);
+
+            // Update Button
+            const actionCell = document.createElement("td");
+            const updateButton = document.createElement("button");
+
+            updateButton.textContent = "Update";
+
+            updateButton.addEventListener("click", async function () {
+                updateButton.disabled = true;
+                updateButton.textContent = "Updating...";
+
+                try {
+                    const updateResponse = await fetch(
+                        `http://localhost:3000/api/admin/orders/${order.id}`,
+                        {
+                            method: "PATCH",
+                            credentials: "include",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                order_status: orderSelect.value,
+                                payment_status: paymentSelect.value
+                            })
+                        }
+                    );
+
+                    const result = await updateResponse.json();
+
+                    if (!updateResponse.ok) {
+                        throw new Error(
+                            result.message || "Could not update order."
+                        );
+                    }
+
+                    await loadOrders();
+                    status.textContent = "Order updated successfully!";
+
+                } catch (error) {
+                    alert(error.message);
+                    updateButton.disabled = false;
+                    updateButton.textContent = "Update";
+                }
+            });
+
+            actionCell.appendChild(updateButton);
+            row.appendChild(actionCell);
+
+            rows.appendChild(row);
+        });
+
+        status.textContent = orders.length
+            ? `Loaded ${orders.length} order(s).`
+            : "No customer orders yet.";
+
+    } catch (error) {
+        console.error("Orders error:", error);
+        status.textContent = "Could not load customer orders.";
+    }
+}
+        // Logout
+        document.getElementById("logoutBtn")
+            .addEventListener("click", async function () {
+                try {
+                    await fetch(
+                        "http://localhost:3000/api/admin/logout",
+                        {
+                            method: "POST",
+                            credentials: "include"
+                        }
+                    );
+                } finally {
+                    dashboard.style.display = "none";
+                    loginSection.style.display = "block";
+                    loginMessage.textContent = "You have logged out.";
+                    document.getElementById("password").value = "";
+                    document.getElementById("contactRows").replaceChildren();
+                    document.getElementById("bookingRows").replaceChildren();
+                }
+            });
+    </script>
+
+</body>
+</html>
